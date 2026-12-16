@@ -65,6 +65,9 @@ Full details and replay results: [`docs/longitudinal/radard_lead_dropouts.md`](.
 | **Option 1: 3 s lead hold** | [`radard_lead_hold_openpilot_master_d95aef46.patch`](radard/radard_lead_hold_openpilot_master_d95aef46.patch) | [`radard_lead_hold_sunnypilot_master_1d8788e9.patch`](radard/radard_lead_hold_sunnypilot_master_1d8788e9.patch) | [`radard_lead_hold_starpilot_3296da63.patch`](radard/radard_lead_hold_starpilot_3296da63.patch) | Driven (tester diff) |
 | **Option 2: lane hold** | [`radard_lane_hold_openpilot_master_d95aef46.patch`](radard/radard_lane_hold_openpilot_master_d95aef46.patch) | — (port by hand) | [`radard_lane_hold_starpilot_3296da63.patch`](radard/radard_lane_hold_starpilot_3296da63.patch) | Alternative (replay only so far) |
 
+StarPilot 7.1.2 (`38d83cf8`) changed `radard.py`, so the `3296da63` patches do not apply to it. The lane hold is ported:
+[`radard_lane_hold_starpilot_7.1.2_38d83cf8.patch`](radard/radard_lane_hold_starpilot_7.1.2_38d83cf8.patch) (unit test 9/9). The 3 s hold is not.
+
 ## Radar CAN filter (`ocelot Pro` + `smart_dsu`)
 
 Full build, flashing, and verification guide: [`docs/radar-can-filter/guide.md`](../docs/radar-can-filter/guide.md).

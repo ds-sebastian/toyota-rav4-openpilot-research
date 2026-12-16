@@ -55,7 +55,7 @@ def load(path):
         'KF1D': KF1D, 'capnp': SimpleNamespace(_DynamicStructReader=object)}
   exec(compile(ast.Module(body=body, type_ignores=[]), str(path), 'exec'), ns)
   assert 'in_ego_lane' in ns, 'not a lane-hold radard'
-  ns['low_speed_guard'] = 'potential_low_speed_lead(self.v_ego)' in Path(path).read_text()
+  ns['low_speed_guard'] = 'potential_low_speed_lead(self.v_ego' in Path(path).read_text()
   return ns
 
 
