@@ -20,6 +20,7 @@ Not only StarPilot. The lead logic involved is upstream openpilot's, and these f
 | openpilot master (d95aef46) | filtered camera prob > 0.5 | [`radard_lead_hold_openpilot_master_d95aef46.patch`](../../patches/radard/radard_lead_hold_openpilot_master_d95aef46.patch) (unit test 11/11) | [`radard_lane_hold_openpilot_master_d95aef46.patch`](../../patches/radard/radard_lane_hold_openpilot_master_d95aef46.patch) (unit test 9/9) |
 | sunnypilot master (1d8788e9) | same (plus a Hyundai-only yRel tweak; `get_lead` also takes `CP`, `CP_SP`) | [`radard_lead_hold_sunnypilot_master_1d8788e9.patch`](../../patches/radard/radard_lead_hold_sunnypilot_master_1d8788e9.patch) (same hold block; applies cleanly; the unit test was not run on this signature) | not ported yet: the same three edits apply, by hand |
 | StarPilot 7.0 / 7.0.3 (3296da63) | same | [`radard_lead_hold_starpilot_3296da63.patch`](../../patches/radard/radard_lead_hold_starpilot_3296da63.patch) (unit test 11/11; replayed on this car's drives) | [`radard_lane_hold_starpilot_3296da63.patch`](../../patches/radard/radard_lane_hold_starpilot_3296da63.patch) (unit test 9/9; the replayed rule) |
+| StarPilot 7.1.2 (38d83cf8) | same | not ported | [`radard_lane_hold_starpilot_7.1.2_38d83cf8.patch`](../../patches/radard/radard_lane_hold_starpilot_7.1.2_38d83cf8.patch) (unit test 9/9; not replayed on drives) |
 | FrogPilot (c26a2600) | **raw** camera prob > `lead_detection_probability`, a user setting | none | none. Its existing setting is the lever: lowering the threshold is what the older StarPilot builds did (0.35), with far fewer dropouts (below) |
 
 It matters when openpilot controls speed (openpilot longitudinal) and the car's radar interface gives `radard` radar tracks.
@@ -255,7 +256,7 @@ braking was not wanted.
 
 ![unnecessary event](../../img/radard_lane_hold_unnecessary_event.png)
 
-**Unit test, 9/9** (`tools/radard_lane_hold_test.py`, on both diffs):
+**Unit test, 9/9** (`tools/radard_lane_hold_test.py`, on all three diffs):
 - holds through a 5 s camera dip with the car in the lane;
 - releases a car that cuts out once it leaves the lane;
 - holds a car 5 m to the side in a curve when it is on the lane;
