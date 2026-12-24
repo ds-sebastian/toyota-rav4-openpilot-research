@@ -24,13 +24,15 @@ harness at the camera cannot block them. In Toyota's RAV4 CAN topology ([kaikozl
 
 More on the messages involved: ars510-radar [docs/13](https://github.com/ds-sebastian/ars510-radar/blob/main/docs/13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable).
 
-An external contributor report (◐ external report, raw rlog review pending;
+Independently verified from raw rlogs (●,
 [ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-[rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) logs a stock PCS warning on a third
-filtered RAV4 (2025 ICE, radar firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot): `0x100` / `0x283` /
-`0x344` / `0x411` reached the car bus and cluster while openpilot was engaged. It was warning-stage only (`0x283` force
-0, `0x344` deceleration and `PBATRGR` 0) — automatic brake intervention under openpilot longitudinal remains unverified
-(○).
+[`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json)),
+a third filtered RAV4 (2025 ICE, radar firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) fired a stock PCS
+warning reaching the car bus and cluster while openpilot longitudinal was actively braking (`carControl.longActive` true
+2.37 s of the 3.0 s before onset, `sendcan 0x343` peaking −2.03 m/s²): `0x100` / `0x283` / `0x411` set in the same CAN
+tick (`carState.stockFcw` +2 ms to +1.56 s), `0x344` `PCSALM` +10 ms, and `0x366` / `0x33E` +19 ms. It was warning-stage
+only (`0x283` force and state 0, `0x344` deceleration and `PBATRGR` 0, `0x226` `FBA` 0) — automatic brake intervention
+under openpilot longitudinal remains unverified (○).
 
 ## Which software uses it
 
@@ -293,13 +295,14 @@ all seven payload bytes of the relayed frames with their copies. The checksums u
 and unpaired frames. A bit mismatch fails the check. Unpaired frames use the existing match-rate allowance.
 The field is omitted when the marker is inconclusive or the segment has no relayed `0x343` to compare.
 
-Four logs, checked with the tool ([`can_filter_check.json`](../../data/summaries/can_filter_check.json)):
+Five logs, checked with the tool ([`can_filter_check.json`](../../data/summaries/can_filter_check.json)):
 
 | case | board | blocked | radar left on | edit |
 |---|---|---|---|---|
 | A: ocelot Pro, edited, StarPilot openpilot long (2026-12-06) | ● 4,435 frames, 50.9 Hz | ● radar's last `0x343` 0.027 s before openpilot's first, 0 after | ● 0 disable commands, 1,737 radar `0x344` frames | ● `PERMIT_BRAKING` 0 on 379 / 379 relayed |
 | B: pre-built board, sunnypilot openpilot long | ● | ● 0 radar frames after takeover | ● | WARN: `PERMIT_BRAKING` 1 on 329 / 329 |
 | B: same board, stock cruise | ● | (openpilot not sending) | ● | WARN: 1 on 2,031 / 2,031 |
+| C: ocelot Pro, unedited, sunnypilot openpilot long (third car, #275) | ● 3,112 frames, 51.0 Hz | ● radar's last `0x343` 0.049 s before openpilot's first, 0 after (0 across all 22 segs) | ● 0 disable commands, 1,210 radar `0x344` frames | WARN: `PERMIT_BRAKING` 1 on 235 / 235 relayed |
 | no board, stock cruise | FAIL | – | ● | – |
 
 **The board's status byte reads 5 most of the time. That is normal ●.** `STATE` is 0 while the board passes the radar's
@@ -329,11 +332,12 @@ From `firmware/smart_dsu/main.c` (●, matches the logs above):
 - Logs: one RAV4 Hybrid 2022 (radar firmware `8821F0R03100`, ocelot Pro, edited) and one RAV4 Hybrid 2025 (pre-built
   smartDSU-type board, unedited, and later without it). Other radar-ACC Toyotas use the same message layout in opendbc but
   are not observed here ○.
-- External third-car report (◐, raw logs not yet checked with `tools/check_can_filter.py`): one RAV4 2025 ICE (radar
-  firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) recorded a stock warning-stage PCS alarm reaching the
-  car bus and cluster while openpilot was engaged
-  ([ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-  [rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)).
+- Third car (●, checked with `tools/check_can_filter.py` as case C above): one RAV4 2025 ICE (radar firmware
+  `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) — board seen at 51.0 Hz, `0x343` blocked across all 22
+  segments (43,056 openpilot frames, 0 radar frames), 0 UDS disable commands, unedited `PERMIT_BRAKING` 1 warning on
+  235 / 235 relayed start-up frames, and a verified stock warning-stage PCS alarm while openpilot longitudinal was
+  engaged ([ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+  [`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json)).
 - Wiring and connector cavities: from eFiniLan's diagram and the ocelot Pro hardware README; not re-measured here.
 - Flashing: USB flashing from the ocelot repository, not re-run here. Flashing over CAN was run once, on case A's car
   (2026-12-07, marker `0x14`); the patched firmware (switch on, mirror on) has been driven once there (2026-12-09).
