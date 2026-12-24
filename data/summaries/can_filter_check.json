@@ -220,5 +220,80 @@
     "note": "no board: these are the radar's own bits"
    }
   }
+ },
+ "C: ocelot Pro, smart_dsu (unedited), openpilot long (sunnypilot), third car (#275)": {
+  "duration_s": 61.0,
+  "checks": {
+   "board_seen": {
+    "verdict": "PASS",
+    "frames": 3112,
+    "rate_hz": 51.0,
+    "lengths": {
+     "4": 3112
+    },
+    "checksum_ok": 3112
+   },
+   "radar_left_on": {
+    "verdict": "PASS",
+    "comm_control_to_radar": 0,
+    "radar_0x344_frames": 1210,
+    "other_radar_uds_frames": 7,
+    "note": "other UDS frames are openpilot's start-up firmware query (3E, 10 01, 10 03, 22 F181)"
+   },
+   "radar_0x343_blocked": {
+    "verdict": "PASS",
+    "openpilot_0x343_frames": 1782,
+    "radar_0x343_while_openpilot_sends": 0,
+    "last_radar_0x343_minus_first_openpilot_s": -0.049
+   },
+   "permit_braking_edit": {
+    "verdict": "WARN",
+    "relayed_frames": 235,
+    "PERMIT_BRAKING": {
+     "1": 235
+    },
+    "ACC_TYPE": {
+     "1": 235
+    },
+    "note": "PERMIT_BRAKING 1 on every relayed frame: likely unedited firmware (forces the bit)"
+   },
+   "firmware_marker": {
+    "verdict": "INFO",
+    "note": "no marker: firmware built without the heartbeat-marker patch"
+   },
+   "radar_acc_mirror": {
+    "verdict": "SKIP",
+    "note": "no 0x543: firmware without the mirror patch"
+   }
+  },
+  "heartbeat": {
+   "state_counts": {
+    "3": 20,
+    "5": 2709,
+    "0": 383
+   },
+   "state_runs": [
+    [
+     -0.01,
+     3
+    ],
+    [
+     0.39,
+     5
+    ],
+    [
+     0.49,
+     0
+    ],
+    [
+     8.05,
+     5
+    ]
+   ],
+   "ctrl_mode": {
+    "0": 3112
+   },
+   "button_frames": 0
+  }
  }
 }
