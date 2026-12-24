@@ -108,6 +108,7 @@ All LTA patches live under [`patches/lta/`](../../patches/README.md#lta-lateral-
   - On LTA: the same car for 13 min.
 - **Stock camera:** 77 logs from four cars where the stock camera's LTA was active.
 - **Anonymisation:** drives are referred to only as these groups. See [data and methods](data_and_methods.md).
+- **Diagnostics (`toyo`):** [kaikozlov/toyota-diagnostics](https://github.com/kaikozlov/toyota-diagnostics) (`toyo`, offline catalog + Panda-compatible read-only UDS/ROB CLI) maps the 2023–25 RAV4 LTA ECU split (`eps` `0x7A1`, `EMPS_P5.ddb` vs 2022 `emps_142`; plus `lda_418` `0x750/0x7A`, `LDA_P5.ddb`), including read-only DIDs for LTA fault/override debugging (`lda_418` `0x1044–0x1048` hands-off and driver-torque input/cancel status; `eps` `0x112D` pinion angle, `0x1156` Q-axis motor current limit, `0x1186` CAN steering angle speed `SSAV`) and `p5_rob` fault/inhibit history (`lda_418` `X2081`/`X2082`, `eps` `X2420`).
 
 ## Credits
 
