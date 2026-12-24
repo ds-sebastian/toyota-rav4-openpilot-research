@@ -12,7 +12,7 @@ not repeated here, it says so.
 
 On the radar-ACC Toyotas (RAV4 / RAV4 Hybrid 2022-25, C-HR TSS2 2021-22, non-US Yaris) the front radar is also the car's
 cruise-control computer. It sends the ACC command (`0x343`) and the Pre-Collision System (PCS / AEB) messages, and the comma
-harness at the camera cannot block them. There are two ways to give openpilot control of speed:
+harness at the camera cannot block them. In Toyota's RAV4 CAN topology ([kaikozlov/toyota-diagnostics](https://github.com/kaikozlov/toyota-diagnostics), `12770`/`12772`), `Front Radar` and `Front Camera Module` sit on separate branches of `No. 2 CAN Junction Connector` feeding the gateway, which is why intercepting the camera harness leaves the radar's `0x343` intact. There are two ways to give openpilot control of speed:
 
 | | openpilot's radar disable (stock openpilot) | radar CAN filter (this guide) |
 |---|---|---|
