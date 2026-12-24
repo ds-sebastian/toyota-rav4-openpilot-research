@@ -24,6 +24,14 @@ harness at the camera cannot block them. There are two ways to give openpilot co
 
 More on the messages involved: ars510-radar [docs/13](https://github.com/ds-sebastian/ars510-radar/blob/main/docs/13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable).
 
+An external contributor report (◐ external report, raw rlog review pending;
+[ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+[rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) logs a stock PCS warning on a third
+filtered RAV4 (2025 ICE, radar firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot): `0x100` / `0x283` /
+`0x344` / `0x411` reached the car bus and cluster while openpilot was engaged. It was warning-stage only (`0x283` force
+0, `0x344` deceleration and `PBATRGR` 0) — automatic brake intervention under openpilot longitudinal remains unverified
+(○).
+
 ## Which software uses it
 
 The board announces itself with a status message (`0x2FF`, about 50 times a second). Software that knows the board looks
@@ -321,6 +329,11 @@ From `firmware/smart_dsu/main.c` (●, matches the logs above):
 - Logs: one RAV4 Hybrid 2022 (radar firmware `8821F0R03100`, ocelot Pro, edited) and one RAV4 Hybrid 2025 (pre-built
   smartDSU-type board, unedited, and later without it). Other radar-ACC Toyotas use the same message layout in opendbc but
   are not observed here ○.
+- External third-car report (◐, raw logs not yet checked with `tools/check_can_filter.py`): one RAV4 2025 ICE (radar
+  firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) recorded a stock warning-stage PCS alarm reaching the
+  car bus and cluster while openpilot was engaged
+  ([ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+  [rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)).
 - Wiring and connector cavities: from eFiniLan's diagram and the ocelot Pro hardware README; not re-measured here.
 - Flashing: USB flashing from the ocelot repository, not re-run here. Flashing over CAN was run once, on case A's car
   (2026-12-07, marker `0x14`); the patched firmware (switch on, mirror on) has been driven once there (2026-12-09).
