@@ -26,13 +26,26 @@ More on the messages involved: ars510-radar [docs/13](https://github.com/ds-seba
 
 Independently verified from raw rlogs (●,
 [ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-[`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json)),
-a third filtered RAV4 (2025 ICE, radar firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) fired a stock PCS
-warning reaching the car bus and cluster while openpilot longitudinal was actively braking (`carControl.longActive` true
-2.37 s of the 3.0 s before onset, `sendcan 0x343` peaking −2.03 m/s²): `0x100` / `0x283` / `0x411` set in the same CAN
-tick (`carState.stockFcw` +2 ms to +1.56 s), `0x344` `PCSALM` +10 ms, and `0x366` / `0x33E` +19 ms. It was warning-stage
-only (`0x283` force and state 0, `0x344` deceleration and `PBATRGR` 0, `0x226` `FBA` 0) — automatic brake intervention
-under openpilot longitudinal remains unverified (○).
+[`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json),
+[`pcs_alarm_third_car_2.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car_2.json)),
+a third filtered RAV4 (2025 ICE, radar firmware `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) fired **two** stock
+PCS warnings reaching the car bus and cluster while openpilot longitudinal was actively braking. In the first
+(`carControl.longActive` true 2.37 s of the 3.0 s before onset, `sendcan 0x343` peaking −2.03 m/s²): `0x100` / `0x283` /
+`0x411` set in the same CAN tick (`carState.stockFcw` +2 ms to +1.56 s), `0x344` `PCSALM` +10 ms, and `0x366` / `0x33E`
++19 ms. In the second (`longActive` = True and `brakePressed` = False throughout), the cluster warning and audible beep
+matched the same warning-stage signature. Both were warning-stage only (`0x283` force and state 0, `0x344` deceleration
+and `PBATRGR` 0, `0x226` `FBA` 0) — automatic brake intervention from the radar PCS path under openpilot longitudinal
+remains unverified (○).
+
+**Low-speed sonar auto-braking is a separate path (●, `B0`–`B7`,
+[`third_car_braking_ics.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/third_car_braking_ics.json)).**
+In six low-speed (`0.35–0.56 m/s`) crawls toward a parked obstacle, the same car displayed red `BRAKE!` followed by
+`Press Brake Pedal` and auto-braked with ABS-style pedal cycling while all four radar PCS messages (`0x100` / `0x283` /
+`0x344` / `0x411`) stayed 100 % idle. Those six stops came from the clearance-sonar ICS / PKSB path (`0x292` ~31 Hz
+with a standard Toyota checksum, `0x226` `CCS`, `0x320` `BRKABT1`, and `0x43A` `0x03` → `0x02`), which cleanly canceled
+openpilot longitudinal via `0x1D2` on all four runs still engaged at onset (0 faults). On sonar-equipped RAV4s, check
+low-speed red `BRAKE!` events against `0x292` / `0x43A` / `0x226` `CCS` versus the radar's `0x100` / `0x283` / `0x344` /
+`0x411`.
 
 ## Which software uses it
 
@@ -333,11 +346,15 @@ From `firmware/smart_dsu/main.c` (●, matches the logs above):
   smartDSU-type board, unedited, and later without it). Other radar-ACC Toyotas use the same message layout in opendbc but
   are not observed here ○.
 - Third car (●, checked with `tools/check_can_filter.py` as case C above): one RAV4 2025 ICE (radar firmware
-  `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) — board seen at 51.0 Hz, `0x343` blocked across all 22
-  segments (43,056 openpilot frames, 0 radar frames), 0 UDS disable commands, unedited `PERMIT_BRAKING` 1 warning on
-  235 / 235 relayed start-up frames, and a verified stock warning-stage PCS alarm while openpilot longitudinal was
-  engaged ([ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-  [`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json)).
+  `8821F0R03100`, ocelot Pro / `smart_dsu`, sunnypilot) — board seen across **715 / 715** verified filtered segments
+  (51.0 Hz, 0 UDS disable commands; `0x343` blocked across all 22 segments of the first alarm drive with 43,056 openpilot
+  frames and 0 radar frames; unedited `PERMIT_BRAKING` 1 warning on 235 / 235 relayed start-up frames), **2** verified
+  stock warning-stage PCS alarms while openpilot longitudinal was actively braking
+  ([ars510-radar#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+  [`pcs_alarm_third_car.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car.json),
+  [`pcs_alarm_third_car_2.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/pcs_alarm_third_car_2.json)),
+  and **6** verified low-speed sonar ICS / PKSB automatic braking stops via `0x292` (with radar PCS frames idle;
+  [`third_car_braking_ics.json`](https://github.com/ds-sebastian/ars510-radar/blob/main/data/analysis/summaries/third_car_braking_ics.json)).
 - Wiring and connector cavities: from eFiniLan's diagram and the ocelot Pro hardware README; not re-measured here.
 - Flashing: USB flashing from the ocelot repository, not re-run here. Flashing over CAN was run once, on case A's car
   (2026-12-07, marker `0x14`); the patched firmware (switch on, mirror on) has been driven once there (2026-12-09).
